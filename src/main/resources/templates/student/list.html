@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理 - 智慧选课平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .modal-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            background: var(--gray-100);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .modal-close:hover {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+        .modal-form {
+            padding: 25px;
+        }
+        .modal-form .form-group {
+            margin-bottom: 18px;
+        }
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-100);
+            margin-top: 10px;
+        }
+        .btn-modal-cancel {
+            padding: 12px 24px;
+            background: var(--gray-100);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray-600);
+            transition: var(--transition);
+        }
+        .btn-modal-cancel:hover {
+            background: var(--gray-200);
+        }
+        .btn-modal-submit {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-modal-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h2>智慧选课</h2>
+                        <span>Smart Course</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">主菜单</div>
+                    <a th:href="@{/index}" class="nav-item">
+                        <i class="fas fa-home"></i>
+                        <span>首页</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section" sec:authorize="hasRole('ADMIN')">
+                    <div class="nav-section-title">系统管理</div>
+                    <a th:href="@{/admin/dashboard}" class="nav-item">
+                        <i class="fas fa-th-large"></i>
+                        <span>数据看板</span>
+                    </a>
+                    <a th:href="@{/student/list}" class="nav-item active">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>学生管理</span>
+                    </a>
+                    <a th:href="@{/teacher/list}" class="nav-item">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>教师管理</span>
+                    </a>
+                    <a th:href="@{/course/list}" class="nav-item">
+                        <i class="fas fa-book"></i>
+                        <span>课程管理</span>
+                    </a>
+                    <a th:href="@{/admin/category/list}" class="nav-item">
+                        <i class="fas fa-tags"></i>
+                        <span>课程分类</span>
+                    </a>
+                    <a th:href="@{/selection/list}" class="nav-item">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>选课管理</span>
+                    </a>
+                    <a th:href="@{/grade/list}" class="nav-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>成绩管理</span>
+                    </a>
+                    <a th:href="@{/classroom/list}" class="nav-item">
+                        <i class="fas fa-school"></i>
+                        <span>教室管理</span>
+                    </a>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name" sec:authentication="principal.realName">用户名</div>
+                        <div class="user-role" sec:authentication="principal.authorities">角色</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">学生管理</h1>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary" onclick="openStudentModal()">
+                        <i class="fas fa-plus"></i> 添加学生
+                    </button>
+                    <div class="header-time">
+                        <i class="fas fa-clock"></i>
+                        <span id="currentTime"></span>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                <div class="welcome-banner" style="padding: 30px 40px;">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1 style="font-size: 26px;">学生信息管理</h1>
+                            <p style="margin-bottom: 0;">管理全校学生信息，维护学生档案</p>
+                        </div>
+                        <div class="welcome-illustration">
+                            <i class="fas fa-user-graduate" style="font-size: 80px;"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="搜索学生姓名或学号...">
+                    </div>
+                    <div class="filter-group">
+                        <select id="classFilter" class="filter-select">
+                            <option value="">全部班级</option>
+                        </select>
+                        <button class="btn-filter" onclick="applyFilter()">
+                            <i class="fas fa-filter"></i> 筛选
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 25px;">
+                    <div class="stat-card blue">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        </div>
+                        <div class="stat-value" th:text="${studentPage != null ? studentPage.totalElements : #lists.size(students)}">0</div>
+                        <div class="stat-label">学生总数</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                        </div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">已选课学生</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
+                        </div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">毕业班学生</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">平均绩点</div>
+                    </div>
+                </div>
+                
+                <div class="table-container" th:if="${students != null and !students.empty}">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th>性别</th>
+                                <th>院系</th>
+                                <th>专业</th>
+                                <th>班级</th>
+                                <th>联系电话</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="student : ${students}">
+                                <td th:text="${student.studentNo}">2023001</td>
+                                <td th:text="${student.realName}">张三</td>
+                                <td th:text="${student.gender}">男</td>
+                                <td th:text="${student.department}">计算机学院</td>
+                                <td th:text="${student.major}">软件工程</td>
+                                <td th:text="${student.className}">软工2301班</td>
+                                <td th:text="${student.phone}">13800138000</td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="btn btn-outline" style="padding: 8px 12px; font-size: 12px;" th:onclick="'editStudent(' + ${student.id} + ')'"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-danger" style="padding: 8px 12px; font-size: 12px;" th:onclick="'deleteStudent(' + ${student.id} + ')'"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="empty-state" th:if="${students == null or students.empty}">
+                    <i class="fas fa-user-graduate"></i>
+                    <h3>暂无学生数据</h3>
+                    <p>还没有添加任何学生信息</p>
+                    <button class="btn btn-primary" onclick="openStudentModal()">
+                        <i class="fas fa-plus"></i> 添加学生
+                    </button>
+                </div>
+                
+                <div class="pagination" th:if="${studentPage != null and studentPage.totalPages > 1}">
+                    <a th:href="@{/student/list(page=0, className=${className})}" th:class="${studentPage.first} ? 'disabled' : ''">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                    <a th:href="@{/student/list(page=${studentPage.number - 1}, className=${className})}" th:class="${studentPage.first} ? 'disabled' : ''">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                    <span th:text="${studentPage.number + 1} + ' / ' + ${studentPage.totalPages}">1/1</span>
+                    <a th:href="@{/student/list(page=${studentPage.number + 1}, className=${className})}" th:class="${studentPage.last} ? 'disabled' : ''">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                    <a th:href="@{/student/list(page=${studentPage.totalPages - 1}, className=${className})}" th:class="${studentPage.last} ? 'disabled' : ''">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加学生</h3>
+                <button class="modal-close" onclick="closeStudentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="studentForm" class="modal-form">
+                <input type="hidden" name="id" id="studentId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>学号 *</label>
+                        <input type="text" name="studentNo" required placeholder="如：2023001">
+                    </div>
+                    <div class="form-group">
+                        <label>姓名 *</label>
+                        <input type="text" name="realName" required placeholder="请输入姓名">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>用户名 *</label>
+                        <input type="text" name="username" required placeholder="登录用户名">
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" name="password" placeholder="留空则不修改">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>性别</label>
+                        <select name="gender">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>出生日期</label>
+                        <input type="date" name="birthDate">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>院系</label>
+                        <input type="text" name="department" placeholder="如：计算机学院">
+                    </div>
+                    <div class="form-group">
+                        <label>专业</label>
+                        <input type="text" name="major" placeholder="如：软件工程">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>班级</label>
+                        <input type="text" name="className" placeholder="如：软工2301班">
+                    </div>
+                    <div class="form-group">
+                        <label>入学年份</label>
+                        <input type="text" name="enrollmentYear" placeholder="如：2023">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>联系电话</label>
+                        <input type="text" name="phone" placeholder="手机号码">
+                    </div>
+                    <div class="form-group">
+                        <label>电子邮箱</label>
+                        <input type="email" name="email" placeholder="邮箱地址">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>身份证号</label>
+                    <input type="text" name="idCard" placeholder="身份证号码">
+                </div>
+                <div class="form-group">
+                    <label>家庭住址</label>
+                    <input type="text" name="address" placeholder="家庭住址">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel" onclick="closeStudentModal()">取消</button>
+                    <button type="submit" class="btn-modal-submit">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            const options = { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+        
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+        
+        function openStudentModal() {
+            document.getElementById('modalTitle').textContent = '添加学生';
+            document.getElementById('studentModal').style.display = 'flex';
+        }
+        
+        function closeStudentModal() {
+            document.getElementById('studentModal').style.display = 'none';
+            document.getElementById('studentForm').reset();
+        }
+        
+        function deleteStudent(id) {
+            if (!confirm('确定要删除该学生吗？')) return;
+            fetch('/student/delete/' + id, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.code === 200) {
+                    showToast('删除成功！', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.message || '删除失败', 'error');
+                }
+            });
+        }
+        
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                if (value) data[key] = value;
+            });
+            
+            const url = data.id ? '/student/update' : '/student/add';
+            
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(result => {
+                if (result.code === 200) {
+                    showToast('保存成功！', 'success');
+                    closeStudentModal();
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(result.message || '保存失败', 'error');
+                }
+            });
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程浏览 - 智慧选课平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h2>智慧选课</h2>
+                        <span>Smart Course</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">主菜单</div>
+                    <a th:href="@{/index}" class="nav-item">
+                        <i class="fas fa-home"></i>
+                        <span>首页</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section" sec:authorize="hasRole('STUDENT')">
+                    <div class="nav-section-title">学生中心</div>
+                    <a th:href="@{/course/list}" class="nav-item active">
+                        <i class="fas fa-book-open"></i>
+                        <span>课程浏览</span>
+                    </a>
+                    <a th:href="@{/selection/my}" class="nav-item">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>我的选课</span>
+                    </a>
+                    <a th:href="@{/evaluation/my}" class="nav-item">
+                        <i class="fas fa-star"></i>
+                        <span>课程评价</span>
+                    </a>
+                    <a th:href="@{/grade/my}" class="nav-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>成绩查询</span>
+                    </a>
+                    <a th:href="@{/classroom/list}" class="nav-item">
+                        <i class="fas fa-building"></i>
+                        <span>教室查询</span>
+                    </a>
+                    <a th:href="@{/student/profile}" class="nav-item">
+                        <i class="fas fa-user-circle"></i>
+                        <span>个人中心</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section" sec:authorize="hasRole('TEACHER')">
+                    <div class="nav-section-title">教师工作台</div>
+                    <a th:href="@{/course/list}" class="nav-item active">
+                        <i class="fas fa-chalkboard"></i>
+                        <span>课程管理</span>
+                    </a>
+                    <a th:href="@{/selection/list}" class="nav-item">
+                        <i class="fas fa-users"></i>
+                        <span>选课审批</span>
+                    </a>
+                    <a th:href="@{/grade/list}" class="nav-item">
+                        <i class="fas fa-edit"></i>
+                        <span>成绩录入</span>
+                    </a>
+                    <a th:href="@{/classroom/list}" class="nav-item">
+                        <i class="fas fa-door-open"></i>
+                        <span>教室管理</span>
+                    </a>
+                    <a th:href="@{/teacher/profile}" class="nav-item">
+                        <i class="fas fa-user-tie"></i>
+                        <span>个人中心</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section" sec:authorize="hasRole('ADMIN')">
+                    <div class="nav-section-title">系统管理</div>
+                    <a th:href="@{/admin/dashboard}" class="nav-item">
+                        <i class="fas fa-th-large"></i>
+                        <span>数据看板</span>
+                    </a>
+                    <a th:href="@{/student/list}" class="nav-item">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>学生管理</span>
+                    </a>
+                    <a th:href="@{/teacher/list}" class="nav-item">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>教师管理</span>
+                    </a>
+                    <a th:href="@{/course/list}" class="nav-item active">
+                        <i class="fas fa-book"></i>
+                        <span>课程管理</span>
+                    </a>
+                    <a th:href="@{/admin/category/list}" class="nav-item">
+                        <i class="fas fa-tags"></i>
+                        <span>课程分类</span>
+                    </a>
+                    <a th:href="@{/selection/list}" class="nav-item">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>选课管理</span>
+                    </a>
+                    <a th:href="@{/grade/list}" class="nav-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>成绩管理</span>
+                    </a>
+                    <a th:href="@{/classroom/list}" class="nav-item">
+                        <i class="fas fa-school"></i>
+                        <span>教室管理</span>
+                    </a>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name" sec:authentication="principal.realName">用户名</div>
+                        <div class="user-role" sec:authentication="principal.authorities">角色</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">课程浏览</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="搜索课程..." id="headerSearch">
+                    </div>
+                    <button class="header-icon-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <div class="header-time">
+                        <i class="fas fa-clock"></i>
+                        <span id="currentTime"></span>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                <div class="welcome-banner" style="padding: 30px 40px;">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1 style="font-size: 26px;">探索精彩课程</h1>
+                            <p style="margin-bottom: 0;">发现适合你的学习路径，开启知识之旅</p>
+                        </div>
+                        <div class="welcome-illustration">
+                            <i class="fas fa-book-reader" style="font-size: 80px;"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="搜索课程名称或编号..." th:value="${keyword}">
+                    </div>
+                    <div class="filter-group">
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="">全部分类</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId == cat.id}"></option>
+                        </select>
+                        <button class="btn-filter" onclick="applyFilter()">
+                            <i class="fas fa-filter"></i> 筛选
+                        </button>
+                        <a th:href="@{/course/list}" class="btn btn-outline">
+                            <i class="fas fa-redo"></i> 重置
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 25px;">
+                    <div class="stat-card blue">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-book"></i></div>
+                        </div>
+                        <div class="stat-value" th:text="${coursePage != null ? coursePage.totalElements : 0}">0</div>
+                        <div class="stat-label">全部课程</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        </div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">可选课程</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                        </div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">热门课程</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-star"></i></div>
+                        </div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">精选推荐</div>
+                    </div>
+                </div>
+                
+                <div class="course-grid" th:if="${courses != null and !courses.empty}">
+                    <div class="course-card" th:each="course : ${courses}">
+                        <div class="course-header">
+                            <span class="course-type" th:class="${course.courseType == '选修' ? 'course-type elective' : 'course-type'}" th:text="${course.courseType}">必修</span>
+                            <span class="course-credit"><i class="fas fa-star"></i> <span th:text="${course.credit}">3</span>学分</span>
+                        </div>
+                        <h3 class="course-name" th:text="${course.name}">课程名称</h3>
+                        <p class="course-no">课程编号：<span th:text="${course.courseNo}">CS001</span></p>
+                        <div class="course-info">
+                            <div class="info-item">
+                                <i class="fas fa-user-tie"></i>
+                                <span th:text="${course.teacher?.realName}">教师</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span th:text="${course.classroom?.roomNo}">教室</span>
+                            </div>
+                        </div>
+                        <div class="course-info">
+                            <div class="info-item">
+                                <i class="fas fa-clock"></i>
+                                <span th:text="${course.weekDay + ' ' + course.timeSlot}">时间</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-users"></i>
+                                <span th:text="${course.currentStudents + '/' + course.maxStudents}">人数</span>
+                            </div>
+                        </div>
+                        <div class="course-footer">
+                            <a th:href="@{/course/detail/{id}(id=${course.id})}" class="btn-detail">
+                                <i class="fas fa-info-circle"></i> 详情
+                            </a>
+                            <button class="btn-select" th:onclick="'selectCourse(' + ${course.id} + ')'" th:disabled="${course.currentStudents >= course.maxStudents}">
+                                <i class="fas fa-plus-circle"></i> 选课
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="empty-state" th:if="${courses == null or courses.empty}">
+                    <i class="fas fa-book-open"></i>
+                    <h3>暂无课程数据</h3>
+                    <p>没有找到符合条件的课程，请尝试其他搜索条件</p>
+                    <a th:href="@{/course/list}" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> 查看全部课程
+                    </a>
+                </div>
+                
+                <div class="pagination" th:if="${coursePage != null and coursePage.totalPages > 1}">
+                    <a th:href="@{/course/list(page=0, keyword=${keyword}, categoryId=${categoryId})}" th:class="${coursePage.first} ? 'disabled' : ''">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                    <a th:href="@{/course/list(page=${coursePage.number - 1}, keyword=${keyword}, categoryId=${categoryId})}" th:class="${coursePage.first} ? 'disabled' : ''">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                    <span th:text="${coursePage.number + 1} + ' / ' + ${coursePage.totalPages}">1/1</span>
+                    <a th:href="@{/course/list(page=${coursePage.number + 1}, keyword=${keyword}, categoryId=${categoryId})}" th:class="${coursePage.last} ? 'disabled' : ''">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                    <a th:href="@{/course/list(page=${coursePage.totalPages - 1}, keyword=${keyword}, categoryId=${categoryId})}" th:class="${coursePage.last} ? 'disabled' : ''">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                month: '2-digit', 
+                day: '2-digit',
+                hour: '2-digit', 
+                minute: '2-digit'
+            };
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+        
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+        
+        function applyFilter() {
+            const keyword = document.getElementById('searchInput').value;
+            const categoryId = document.getElementById('categoryFilter').value;
+            let url = '/course/list?';
+            if (keyword) url += 'keyword=' + encodeURIComponent(keyword);
+            if (categoryId) url += (keyword ? '&' : '') + 'categoryId=' + categoryId;
+            window.location.href = url;
+        }
+        
+        function selectCourse(courseId) {
+            if (!confirm('确定要选择这门课程吗？')) return;
+            
+            fetch('/selection/select?courseId=' + courseId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    showToast('选课成功！', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.message || '选课失败', 'error');
+                }
+            })
+            .catch(() => showToast('网络错误，请重试', 'error'));
+        }
+        
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') applyFilter();
+        });
+        
+        document.getElementById('headerSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('searchInput').value = this.value;
+                applyFilter();
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

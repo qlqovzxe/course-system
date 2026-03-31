@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程管理 - 智慧选课系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <style>
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .page-header h1 { font-size: 24px; font-weight: 600; color: #1F2937; }
+        
+        .filter-section { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-box { flex: 1; min-width: 280px; position: relative; }
+        .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; }
+        .search-box input { width: 100%; padding: 10px 14px 10px 40px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 14px; }
+        .search-box input:focus { outline: none; border-color: #4F46E5; }
+        
+        .filter-group { display: flex; gap: 8px; }
+        .filter-select { padding: 10px 14px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 14px; min-width: 140px; }
+        
+        .table-container { background: white; border-radius: 12px; border: 1px solid #E5E7EB; overflow: hidden; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #F9FAFB; padding: 14px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #E5E7EB; }
+        .data-table td { padding: 14px 16px; border-bottom: 1px solid #F3F4F6; font-size: 14px; color: #1F2937; }
+        .data-table tbody tr:hover { background: #F9FAFB; }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        
+        .btn-action { padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s; border: none; margin-right: 4px; }
+        .btn-edit { background: #EEF2FF; color: #4F46E5; }
+        .btn-edit:hover { background: #4F46E5; color: white; }
+        .btn-delete { background: #FEF2F2; color: #DC2626; }
+        .btn-delete:hover { background: #DC2626; color: white; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 16px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 18px; font-weight: 600; color: #1F2937; }
+        .modal-close { background: none; border: none; font-size: 24px; color: #9CA3AF; cursor: pointer; }
+        .modal-close:hover { color: #1F2937; }
+        .modal-body { padding: 24px; }
+        
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: span 2; }
+        .form-group label { font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; transition: all 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        .form-group textarea { min-height: 120px; resize: vertical; }
+        
+        .modal-footer { padding: 16px 24px; border-top: 1px solid #E5E7EB; display: flex; justify-content: flex-end; gap: 12px; }
+        .btn-cancel { padding: 10px 20px; background: white; border: 1px solid #E5E7EB; border-radius: 8px; color: #6B7280; font-size: 14px; cursor: pointer; }
+        .btn-cancel:hover { border-color: #4F46E5; color: #4F46E5; }
+        .btn-save { padding: 10px 20px; background: #4F46E5; border: none; border-radius: 8px; color: white; font-size: 14px; cursor: pointer; }
+        .btn-save:hover { background: #4338CA; }
+        
+        .description-preview { margin-top: 8px; padding: 12px; background: #F9FAFB; border-radius: 8px; font-size: 13px; color: #6B7280; max-height: 100px; overflow-y: auto; }
+        .description-preview:empty::before { content: '暂无课程介绍'; color: #9CA3AF; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="brand-text"><h2>智慧选课</h2><span>Smart Course</span></div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">主菜单</div>
+                    <a th:href="@{/index}" class="nav-item"><i class="fas fa-home"></i><span>首页</span></a>
+                </div>
+                <div class="nav-section" sec:authorize="hasRole('ADMIN')">
+                    <div class="nav-section-title">系统管理</div>
+                    <a th:href="@{/admin/dashboard}" class="nav-item"><i class="fas fa-th-large"></i><span>数据看板</span></a>
+                    <a th:href="@{/student/list}" class="nav-item"><i class="fas fa-user-graduate"></i><span>学生管理</span></a>
+                    <a th:href="@{/teacher/list}" class="nav-item"><i class="fas fa-chalkboard-teacher"></i><span>教师管理</span></a>
+                    <a th:href="@{/admin/course/list}" class="nav-item active"><i class="fas fa-book"></i><span>课程管理</span></a>
+                    <a th:href="@{/admin/category/list}" class="nav-item"><i class="fas fa-tags"></i><span>课程分类</span></a>
+                    <a th:href="@{/selection/list}" class="nav-item"><i class="fas fa-clipboard-list"></i><span>选课管理</span></a>
+                    <a th:href="@{/grade/list}" class="nav-item"><i class="fas fa-chart-bar"></i><span>成绩管理</span></a>
+                    <a th:href="@{/classroom/list}" class="nav-item"><i class="fas fa-school"></i><span>教室管理</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-info">
+                        <div class="user-name" sec:authentication="principal.realName">用户名</div>
+                        <div class="user-role" sec:authentication="principal.authorities">角色</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i><span>退出登录</span></button>
+                </form>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <h1 class="page-title">课程管理</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-time"><i class="fas fa-clock"></i><span id="currentTime"></span></div>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                <div class="page-header">
+                    <h1>课程列表</h1>
+                    <button class="btn btn-primary" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i> 添加课程
+                    </button>
+                </div>
+                
+                <div class="filter-section">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="搜索课程名称或编号..." th:value="${keyword}">
+                    </div>
+                    <div class="filter-group">
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="">全部分类</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId == cat.id}"></option>
+                        </select>
+                        <button class="btn btn-primary" onclick="applyFilter()">
+                            <i class="fas fa-filter"></i> 筛选
+                        </button>
+                        <a th:href="@{/admin/course/list}" class="btn btn-outline">
+                            <i class="fas fa-redo"></i> 重置
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>授课教师</th>
+                                <th>学分</th>
+                                <th>类型</th>
+                                <th>选课人数</th>
+                                <th>课程介绍</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="course : ${courses}">
+                                <td th:text="${course.courseNo}">CS001</td>
+                                <td th:text="${course.name}">课程名称</td>
+                                <td th:text="${course.teacher?.realName}">教师</td>
+                                <td th:text="${course.credit}">3</td>
+                                <td th:text="${course.courseType}">必修</td>
+                                <td th:text="${course.currentStudents + '/' + course.maxStudents}">0/60</td>
+                                <td>
+                                    <span th:if="${course.description != null and !course.description.isEmpty()}" th:text="${#strings.abbreviate(course.description, 30)}">介绍内容...</span>
+                                    <span th:if="${course.description == null or course.description.isEmpty()}" style="color: #9CA3AF;">暂无</span>
+                                </td>
+                                <td>
+                                    <button class="btn-action btn-edit" th:onclick="'openEditModal(' + ${course.id} + ')'">
+                                        <i class="fas fa-edit"></i> 编辑
+                                    </button>
+                                    <button class="btn-action btn-delete" th:onclick="'deleteCourse(' + ${course.id} + ')'">
+                                        <i class="fas fa-trash"></i> 删除
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="empty-state" th:if="${courses == null or courses.empty}">
+                    <i class="fas fa-book"></i>
+                    <h3>暂无课程数据</h3>
+                    <p>点击上方"添加课程"按钮创建新课程</p>
+                </div>
+                
+                <div class="pagination" th:if="${coursePage != null and coursePage.totalPages > 1}">
+                    <a th:href="@{/admin/course/list(page=0, keyword=${keyword}, categoryId=${categoryId})}" th:class="${coursePage.first} ? 'disabled' : ''">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                    <a th:href="@{/admin/course/list(page=${coursePage.number - 1}, keyword=${keyword}, categoryId=${categoryId})}" th:class="${coursePage.first} ? 'disabled' : ''">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                    <span th:text="${coursePage.number + 1} + ' / ' + ${coursePage.totalPages}">1/1</span>
+                    <a th:href="@{/admin/course/list(page=${coursePage.number + 1}, keyword=${keyword}, categoryId=${categoryId})}" th:class="${coursePage.last} ? 'disabled' : ''">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                    <a th:href="@{/admin/course/list(page=${coursePage.totalPages - 1}, keyword=${keyword}, categoryId=${categoryId})}" th:class="${coursePage.last} ? 'disabled' : ''">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 添加/编辑课程模态框 -->
+    <div class="modal" id="courseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">添加课程</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="courseForm">
+                    <input type="hidden" id="courseId" name="id">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>课程编号 <span style="color: #DC2626;">*</span></label>
+                            <input type="text" id="courseNo" name="courseNo" required placeholder="如：CS001">
+                        </div>
+                        <div class="form-group">
+                            <label>课程名称 <span style="color: #DC2626;">*</span></label>
+                            <input type="text" id="courseName" name="name" required placeholder="请输入课程名称">
+                        </div>
+                        <div class="form-group">
+                            <label>授课教师</label>
+                            <select id="teacherId" name="teacherId">
+                                <option value="">请选择教师</option>
+                                <option th:each="teacher : ${teachers}" th:value="${teacher.id}" th:text="${teacher.realName}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>课程分类</label>
+                            <select id="categoryId" name="categoryId">
+                                <option value="">请选择分类</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>学分 <span style="color: #DC2626;">*</span></label>
+                            <input type="number" id="credit" name="credit" step="0.5" min="0.5" max="10" required placeholder="如：3">
+                        </div>
+                        <div class="form-group">
+                            <label>课程类型 <span style="color: #DC2626;">*</span></label>
+                            <select id="courseType" name="courseType" required>
+                                <option value="必修">必修</option>
+                                <option value="选修">选修</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>上课时间</label>
+                            <input type="text" id="weekDay" name="weekDay" placeholder="如：周一">
+                        </div>
+                        <div class="form-group">
+                            <label>节次</label>
+                            <input type="text" id="timeSlot" name="timeSlot" placeholder="如：1-2节">
+                        </div>
+                        <div class="form-group">
+                            <label>教室</label>
+                            <select id="classroomId" name="classroomId">
+                                <option value="">请选择教室</option>
+                                <option th:each="room : ${classrooms}" th:value="${room.id}" th:text="${room.roomNo}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>最大人数</label>
+                            <input type="number" id="maxStudents" name="maxStudents" min="1" placeholder="如：60">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>课程介绍</label>
+                            <textarea id="description" name="description" placeholder="请输入课程介绍，包括课程目标、主要内容、教学方式、考核方式等..."></textarea>
+                            <div class="description-preview" id="descriptionPreview"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">取消</button>
+                <button class="btn-save" onclick="saveCourse()">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+        
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+        
+        function applyFilter() {
+            const keyword = document.getElementById('searchInput').value;
+            const categoryId = document.getElementById('categoryFilter').value;
+            let url = '/admin/course/list?';
+            if (keyword) url += 'keyword=' + encodeURIComponent(keyword);
+            if (categoryId) url += (keyword ? '&' : '') + 'categoryId=' + categoryId;
+            window.location.href = url;
+        }
+        
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = '添加课程';
+            document.getElementById('courseForm').reset();
+            document.getElementById('courseId').value = '';
+            document.getElementById('descriptionPreview').textContent = '';
+            document.getElementById('courseModal').classList.add('active');
+        }
+        
+        function openEditModal(courseId) {
+            document.getElementById('modalTitle').textContent = '编辑课程';
+            fetch('/course/detail/json/' + courseId)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        const course = data.data;
+                        document.getElementById('courseId').value = course.id;
+                        document.getElementById('courseNo').value = course.courseNo;
+                        document.getElementById('courseName').value = course.name;
+                        document.getElementById('teacherId').value = course.teacher ? course.teacher.id : '';
+                        document.getElementById('categoryId').value = course.category ? course.category.id : '';
+                        document.getElementById('credit').value = course.credit;
+                        document.getElementById('courseType').value = course.courseType;
+                        document.getElementById('weekDay').value = course.weekDay || '';
+                        document.getElementById('timeSlot').value = course.timeSlot || '';
+                        document.getElementById('classroomId').value = course.classroom ? course.classroom.id : '';
+                        document.getElementById('maxStudents').value = course.maxStudents || '';
+                        document.getElementById('description').value = course.description || '';
+                        document.getElementById('descriptionPreview').textContent = course.description || '';
+                        document.getElementById('courseModal').classList.add('active');
+                    }
+                });
+        }
+        
+        function closeModal() {
+            document.getElementById('courseModal').classList.remove('active');
+        }
+        
+        function saveCourse() {
+            const courseId = document.getElementById('courseId').value;
+            const course = {
+                courseNo: document.getElementById('courseNo').value,
+                name: document.getElementById('courseName').value,
+                credit: parseFloat(document.getElementById('credit').value),
+                courseType: document.getElementById('courseType').value,
+                weekDay: document.getElementById('weekDay').value,
+                timeSlot: document.getElementById('timeSlot').value,
+                maxStudents: parseInt(document.getElementById('maxStudents').value) || 60,
+                description: document.getElementById('description').value,
+                currentStudents: 0,
+                status: 1
+            };
+            
+            if (courseId) {
+                course.id = parseInt(courseId);
+            }
+            
+            const teacherId = document.getElementById('teacherId').value;
+            if (teacherId) {
+                course.teacher = { id: parseInt(teacherId) };
+            }
+            
+            const categoryId = document.getElementById('categoryId').value;
+            if (categoryId) {
+                course.category = { id: parseInt(categoryId) };
+            }
+            
+            const classroomId = document.getElementById('classroomId').value;
+            if (classroomId) {
+                course.classroom = { id: parseInt(classroomId) };
+            }
+            
+            const url = courseId ? '/course/update' : '/course/add';
+            
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(course)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    showToast(courseId ? '修改成功' : '添加成功', 'success');
+                    closeModal();
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast(data.message || '操作失败', 'error');
+                }
+            })
+            .catch(() => showToast('网络错误', 'error'));
+        }
+        
+        function deleteCourse(courseId) {
+            if (!confirm('确定要删除这门课程吗？此操作不可恢复！')) return;
+            
+            fetch('/course/delete/' + courseId, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    showToast('删除成功', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast(data.message || '删除失败', 'error');
+                }
+            })
+            .catch(() => showToast('网络错误', 'error'));
+        }
+        
+        // 课程介绍实时预览
+        document.getElementById('description').addEventListener('input', function() {
+            document.getElementById('descriptionPreview').textContent = this.value;
+        });
+        
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') applyFilter();
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

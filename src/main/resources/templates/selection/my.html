@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的选课 - 智慧选课平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="brand-text"><h2>智慧选课</h2><span>Smart Course</span></div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">主菜单</div>
+                    <a th:href="@{/index}" class="nav-item"><i class="fas fa-home"></i><span>首页</span></a>
+                </div>
+                <div class="nav-section" sec:authorize="hasRole('STUDENT')">
+                    <div class="nav-section-title">学生中心</div>
+                    <a th:href="@{/course/list}" class="nav-item"><i class="fas fa-book-open"></i><span>课程浏览</span></a>
+                    <a th:href="@{/selection/my}" class="nav-item active"><i class="fas fa-clipboard-check"></i><span>我的选课</span></a>
+                    <a th:href="@{/evaluation/my}" class="nav-item"><i class="fas fa-star"></i><span>课程评价</span></a>
+                    <a th:href="@{/grade/my}" class="nav-item"><i class="fas fa-chart-line"></i><span>成绩查询</span></a>
+                    <a th:href="@{/classroom/list}" class="nav-item"><i class="fas fa-building"></i><span>教室查询</span></a>
+                    <a th:href="@{/student/profile}" class="nav-item"><i class="fas fa-user-circle"></i><span>个人中心</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-info">
+                        <div class="user-name" sec:authentication="principal.realName">用户名</div>
+                        <div class="user-role" sec:authentication="principal.authorities">角色</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i><span>退出登录</span></button>
+                </form>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <h1 class="page-title">我的选课</h1>
+                </div>
+                <div class="header-right">
+                    <button class="header-icon-btn"><i class="fas fa-bell"></i><span class="notification-dot"></span></button>
+                    <div class="header-time"><i class="fas fa-clock"></i><span id="currentTime"></span></div>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                <div class="welcome-banner" style="padding: 30px 40px;">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1 style="font-size: 26px;">我的选课记录</h1>
+                            <p style="margin-bottom: 0;">查看已选课程，管理你的学习计划</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 25px;">
+                    <div class="stat-card green">
+                        <div class="stat-header"><div class="stat-icon"><i class="fas fa-check-circle"></i></div></div>
+                        <div class="stat-value" th:text="${approvedCount}">0</div>
+                        <div class="stat-label">已选课程</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-header"><div class="stat-icon"><i class="fas fa-clock"></i></div></div>
+                        <div class="stat-value" th:text="${pendingCount}">0</div>
+                        <div class="stat-label">待审核</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-header"><div class="stat-icon"><i class="fas fa-times-circle"></i></div></div>
+                        <div class="stat-value" th:text="${cancelledCount}">0</div>
+                        <div class="stat-label">已取消</div>
+                    </div>
+                </div>
+                
+                <div class="table-container" th:if="${selections != null and !selections.empty}">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>授课教师</th>
+                                <th>上课时间</th>
+                                <th>上课地点</th>
+                                <th>学分</th>
+                                <th>状态</th>
+                                <th>选课时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="sel : ${selections}">
+                                <td th:text="${sel.course?.courseNo}">CS001</td>
+                                <td th:text="${sel.course?.name}">课程名称</td>
+                                <td th:text="${sel.course?.teacher?.realName}">教师</td>
+                                <td th:text="${sel.course?.weekDay + ' ' + sel.course?.timeSlot}">时间</td>
+                                <td th:text="${sel.course?.classroom?.roomNo}">教室</td>
+                                <td th:text="${sel.course?.credit}">3</td>
+                                <td>
+                                    <span class="badge badge-success" th:if="${sel.status == 'approved'}">已通过</span>
+                                    <span class="badge badge-warning" th:if="${sel.status == 'pending'}">待审核</span>
+                                    <span class="badge badge-danger" th:if="${sel.status == 'cancelled'}">已取消</span>
+                                </td>
+                                <td th:text="${sel.selectTime != null} ? ${#temporals.format(sel.selectTime, 'yyyy-MM-dd HH:mm')} : '-'">时间</td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <a th:href="@{/evaluation/create/{id}(id=${sel.course?.id})}" class="btn btn-primary" style="padding: 8px 16px; font-size: 13px;" th:if="${sel.status == 'approved'}">
+                                            <i class="fas fa-star"></i> 评价
+                                        </a>
+                                        <button class="btn btn-danger" style="padding: 8px 16px; font-size: 13px;" th:if="${sel.status == 'approved'}" th:onclick="'cancelCourse(' + ${sel.course?.id} + ')'">
+                                            <i class="fas fa-times"></i> 取消
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="empty-state" th:if="${selections == null or selections.empty}">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>暂无选课记录</h3>
+                    <p>你还没有选择任何课程，快去浏览课程吧！</p>
+                    <a th:href="@{/course/list}" class="btn btn-primary"><i class="fas fa-book-open"></i> 浏览课程</a>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        function cancelCourse(courseId) {
+            if (!confirm('确定要取消这门课程吗？')) return;
+            fetch('/selection/cancel?courseId=' + courseId, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) { showToast('取消成功！', 'success'); setTimeout(() => location.reload(), 1500); }
+                else { showToast(data.message || '取消失败', 'error'); }
+            })
+            .catch(() => showToast('网络错误', 'error'));
+        }
+        document.addEventListener('DOMContentLoaded', function() { updateTime(); setInterval(updateTime, 60000); });
+    </script>
+</body>
+</html>

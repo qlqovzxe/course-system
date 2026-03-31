@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成绩查询 - 智慧选课平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h2>智慧选课</h2>
+                        <span>Smart Course</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">主菜单</div>
+                    <a th:href="@{/index}" class="nav-item">
+                        <i class="fas fa-home"></i>
+                        <span>首页</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section" sec:authorize="hasRole('STUDENT')">
+                    <div class="nav-section-title">学生中心</div>
+                    <a th:href="@{/course/list}" class="nav-item">
+                        <i class="fas fa-book-open"></i>
+                        <span>课程浏览</span>
+                    </a>
+                    <a th:href="@{/selection/my}" class="nav-item">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>我的选课</span>
+                    </a>
+                    <a th:href="@{/evaluation/my}" class="nav-item">
+                        <i class="fas fa-star"></i>
+                        <span>课程评价</span>
+                    </a>
+                    <a th:href="@{/grade/my}" class="nav-item active">
+                        <i class="fas fa-chart-line"></i>
+                        <span>成绩查询</span>
+                    </a>
+                    <a th:href="@{/classroom/list}" class="nav-item">
+                        <i class="fas fa-building"></i>
+                        <span>教室查询</span>
+                    </a>
+                    <a th:href="@{/student/profile}" class="nav-item">
+                        <i class="fas fa-user-circle"></i>
+                        <span>个人中心</span>
+                    </a>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name" sec:authentication="principal.realName">用户名</div>
+                        <div class="user-role" sec:authentication="principal.authorities">角色</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">成绩查询</h1>
+                </div>
+                <div class="header-right">
+                    <button class="header-icon-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <div class="header-time">
+                        <i class="fas fa-clock"></i>
+                        <span id="currentTime"></span>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                <div class="welcome-banner" style="padding: 30px 40px;">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1 style="font-size: 26px;">我的成绩单</h1>
+                            <p style="margin-bottom: 0;">查看各科成绩，了解学习情况</p>
+                        </div>
+                        <div class="welcome-illustration">
+                            <i class="fas fa-chart-bar" style="font-size: 80px;"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 25px;">
+                    <div class="stat-card blue">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                        <div class="stat-value" th:text="${avgScore != null} ? ${#numbers.formatDecimal(avgScore, 1, 1)} : '--'">85.6</div>
+                        <div class="stat-label">平均成绩</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-book"></i></div>
+                        </div>
+                        <div class="stat-value" th:text="${#lists.size(grades)}">12</div>
+                        <div class="stat-label">已修课程</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+                        </div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">获得学分</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-medal"></i></div>
+                        </div>
+                        <div class="stat-value">--</div>
+                        <div class="stat-label">优秀课程</div>
+                    </div>
+                </div>
+                
+                <div class="table-container" th:if="${grades != null and !grades.empty}">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>学分</th>
+                                <th>平时成绩</th>
+                                <th>考试成绩</th>
+                                <th>总评成绩</th>
+                                <th>等级</th>
+                                <th>学期</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="grade : ${grades}">
+                                <td th:text="${grade.course?.courseNo}">CS001</td>
+                                <td th:text="${grade.course?.name}">课程名称</td>
+                                <td th:text="${grade.course?.credit}">3</td>
+                                <td th:text="${grade.usualScore != null} ? ${grade.usualScore} : '-'">85</td>
+                                <td th:text="${grade.examScore != null} ? ${grade.examScore} : '-'">88</td>
+                                <td th:text="${grade.totalScore != null} ? ${#numbers.formatDecimal(grade.totalScore, 1, 1)} : '-'">86.9</td>
+                                <td>
+                                    <span class="badge" th:classappend="${grade.gradeLevel == '优秀'} ? '-success' : (${grade.gradeLevel == '良好'} ? '-info' : (${grade.gradeLevel == '中等'} ? '-warning' : (${grade.gradeLevel == '及格'} ? '-primary' : '-danger')))" th:text="${grade.gradeLevel}">良好</span>
+                                </td>
+                                <td th:text="${grade.semester}">2023-2024-1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="empty-state" th:if="${grades == null or grades.empty}">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>暂无成绩记录</h3>
+                    <p>你还没有任何成绩记录</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                month: '2-digit', 
+                day: '2-digit',
+                hour: '2-digit', 
+                minute: '2-digit'
+            };
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+        
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

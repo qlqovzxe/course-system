@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 - 智慧选课系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <style>
+        .course-recommend-section { margin-top: 24px; }
+        .course-recommend-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .course-recommend-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .course-recommend-card:hover { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); transform: translateY(-2px); }
+        .course-recommend-header {
+            padding: 16px;
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            color: white;
+        }
+        .course-recommend-header h4 { font-size: 14px; margin: 0; }
+        .course-recommend-body { padding: 16px; }
+        .course-recommend-body p { font-size: 12px; color: #6B7280; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .course-recommend-body p i { width: 14px; color: #4F46E5; }
+        .course-recommend-footer { padding: 12px 16px; border-top: 1px solid #E5E7EB; }
+        .course-recommend-footer a {
+            display: block;
+            text-align: center;
+            padding: 8px;
+            background: #EEF2FF;
+            color: #4F46E5;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .course-recommend-footer a:hover { background: #4F46E5; color: white; }
+        @media (max-width: 1200px) { .course-recommend-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 576px) { .course-recommend-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="brand-text"><h2>智慧选课</h2><span>Smart Course</span></div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">主菜单</div>
+                    <a th:href="@{/index}" class="nav-item active"><i class="fas fa-home"></i><span>首页</span></a>
+                </div>
+                <div class="nav-section" sec:authorize="hasRole('STUDENT')">
+                    <div class="nav-section-title">学生中心</div>
+                    <a th:href="@{/course/list}" class="nav-item"><i class="fas fa-book-open"></i><span>课程浏览</span></a>
+                    <a th:href="@{/selection/my}" class="nav-item"><i class="fas fa-clipboard-check"></i><span>我的选课</span></a>
+                    <a th:href="@{/evaluation/my}" class="nav-item"><i class="fas fa-star"></i><span>课程评价</span></a>
+                    <a th:href="@{/grade/my}" class="nav-item"><i class="fas fa-chart-line"></i><span>成绩查询</span></a>
+                    <a th:href="@{/classroom/list}" class="nav-item"><i class="fas fa-building"></i><span>教室查询</span></a>
+                    <a th:href="@{/student/profile}" class="nav-item"><i class="fas fa-user-circle"></i><span>个人中心</span></a>
+                </div>
+                <div class="nav-section" sec:authorize="hasRole('TEACHER')">
+                    <div class="nav-section-title">教师工作台</div>
+                    <a th:href="@{/course/list}" class="nav-item"><i class="fas fa-chalkboard"></i><span>课程管理</span></a>
+                    <a th:href="@{/selection/list}" class="nav-item"><i class="fas fa-users"></i><span>选课审批</span></a>
+                    <a th:href="@{/grade/list}" class="nav-item"><i class="fas fa-edit"></i><span>成绩录入</span></a>
+                    <a th:href="@{/classroom/list}" class="nav-item"><i class="fas fa-door-open"></i><span>教室管理</span></a>
+                    <a th:href="@{/teacher/profile}" class="nav-item"><i class="fas fa-user-tie"></i><span>个人中心</span></a>
+                </div>
+                <div class="nav-section" sec:authorize="hasRole('ADMIN')">
+                    <div class="nav-section-title">系统管理</div>
+                    <a th:href="@{/admin/dashboard}" class="nav-item"><i class="fas fa-th-large"></i><span>数据看板</span></a>
+                    <a th:href="@{/student/list}" class="nav-item"><i class="fas fa-user-graduate"></i><span>学生管理</span></a>
+                    <a th:href="@{/teacher/list}" class="nav-item"><i class="fas fa-chalkboard-teacher"></i><span>教师管理</span></a>
+                    <a th:href="@{/course/list}" class="nav-item"><i class="fas fa-book"></i><span>课程管理</span></a>
+                    <a th:href="@{/admin/category/list}" class="nav-item"><i class="fas fa-tags"></i><span>课程分类</span></a>
+                    <a th:href="@{/selection/list}" class="nav-item"><i class="fas fa-clipboard-list"></i><span>选课管理</span></a>
+                    <a th:href="@{/grade/list}" class="nav-item"><i class="fas fa-chart-bar"></i><span>成绩管理</span></a>
+                    <a th:href="@{/classroom/list}" class="nav-item"><i class="fas fa-school"></i><span>教室管理</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-info">
+                        <div class="user-name" sec:authentication="principal.realName">用户名</div>
+                        <div class="user-role" sec:authentication="principal.authorities">角色</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i><span>退出登录</span></button>
+                </form>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <h1 class="page-title">控制台</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-time"><i class="fas fa-clock"></i><span id="currentTime"></span></div>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                <!-- 学生端欢迎横幅 -->
+                <div class="welcome-banner" sec:authorize="hasRole('STUDENT')">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1>欢迎回来，<span sec:authentication="principal.realName">用户</span>！</h1>
+                            <p>新学期开始啦，快来选择你心仪的课程吧！</p>
+                            <div class="welcome-stats">
+                                <div class="welcome-stat">
+                                    <div class="welcome-stat-value" th:text="${availableCount}">0</div>
+                                    <div class="welcome-stat-label">可选课程</div>
+                                </div>
+                                <div class="welcome-stat">
+                                    <div class="welcome-stat-value" th:text="${selectedCount}">0</div>
+                                    <div class="welcome-stat-label">已选课程</div>
+                                </div>
+                                <div class="welcome-stat">
+                                    <div class="welcome-stat-value" th:text="${totalCredits}">0</div>
+                                    <div class="welcome-stat-label">已获学分</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="welcome-illustration"><i class="fas fa-graduation-cap"></i></div>
+                    </div>
+                </div>
+                
+                <!-- 学生端统计卡片 -->
+                <div class="stats-grid" sec:authorize="hasRole('STUDENT')">
+                    <div class="stat-card blue">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-book-reader"></i></div>
+                        </div>
+                        <div class="stat-value" th:text="${availableCount}">0</div>
+                        <div class="stat-label">可选课程</div>
+                        <div class="stat-progress"><div class="stat-progress-bar" style="width: 85%"></div></div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        </div>
+                        <div class="stat-value" th:text="${selectedCount}">0</div>
+                        <div class="stat-label">已选课程</div>
+                        <div class="stat-progress"><div class="stat-progress-bar" style="width: 62%"></div></div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-star"></i></div>
+                        </div>
+                        <div class="stat-value" th:text="${avgScore}">暂无</div>
+                        <div class="stat-label">平均成绩</div>
+                        <div class="stat-progress"><div class="stat-progress-bar" style="width: 85%"></div></div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-award"></i></div>
+                        </div>
+                        <div class="stat-value" th:text="${totalCredits}">0</div>
+                        <div class="stat-label">已获学分</div>
+                        <div class="stat-progress"><div class="stat-progress-bar" style="width: 53%"></div></div>
+                    </div>
+                </div>
+                
+                <!-- 教师端欢迎横幅 -->
+                <div class="welcome-banner" sec:authorize="hasRole('TEACHER')">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1>欢迎回来，<span sec:authentication="principal.realName">老师</span>！</h1>
+                            <p>今天也要元气满满地教学哦！</p>
+                            <div class="welcome-stats">
+                                <div class="welcome-stat">
+                                    <div class="welcome-stat-value" th:text="${courseCount}">0</div>
+                                    <div class="welcome-stat-label">教授课程</div>
+                                </div>
+                                <div class="welcome-stat">
+                                    <div class="welcome-stat-value" th:text="${totalStudents}">0</div>
+                                    <div class="welcome-stat-label">学生总数</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="welcome-illustration"><i class="fas fa-chalkboard-teacher"></i></div>
+                    </div>
+                </div>
+                
+                <!-- 管理端欢迎横幅 -->
+                <div class="welcome-banner" sec:authorize="hasRole('ADMIN')">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1>欢迎回来，<span sec:authentication="principal.realName">管理员</span>！</h1>
+                            <p>系统运行正常，一切尽在掌控中！</p>
+                            <div class="welcome-stats">
+                                <div class="welcome-stat">
+                                    <div class="welcome-stat-value" th:text="${studentCount}">0</div>
+                                    <div class="welcome-stat-label">学生总数</div>
+                                </div>
+                                <div class="welcome-stat">
+                                    <div class="welcome-stat-value" th:text="${teacherCount}">0</div>
+                                    <div class="welcome-stat-label">教师总数</div>
+                                </div>
+                                <div class="welcome-stat">
+                                    <div class="welcome-stat-value" th:text="${courseCount}">0</div>
+                                    <div class="welcome-stat-label">课程总数</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="welcome-illustration"><i class="fas fa-cogs"></i></div>
+                    </div>
+                </div>
+                
+                <!-- 快捷操作 -->
+                <div class="quick-actions">
+                    <div class="section-header">
+                        <h2 class="section-title">快捷操作</h2>
+                    </div>
+                    <div class="action-grid" sec:authorize="hasRole('STUDENT')">
+                        <a th:href="@{/course/list}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-search"></i></div>
+                            <span>浏览课程</span>
+                        </a>
+                        <a th:href="@{/selection/my}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-plus-circle"></i></div>
+                            <span>选课申请</span>
+                        </a>
+                        <a th:href="@{/grade/my}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-chart-bar"></i></div>
+                            <span>查看成绩</span>
+                        </a>
+                        <a th:href="@{/student/profile}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-user-edit"></i></div>
+                            <span>修改资料</span>
+                        </a>
+                    </div>
+                    <div class="action-grid" sec:authorize="hasRole('TEACHER')">
+                        <a th:href="@{/course/list}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-book"></i></div>
+                            <span>课程管理</span>
+                        </a>
+                        <a th:href="@{/selection/list}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-users"></i></div>
+                            <span>选课审批</span>
+                        </a>
+                        <a th:href="@{/grade/list}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-edit"></i></div>
+                            <span>成绩录入</span>
+                        </a>
+                        <a th:href="@{/teacher/profile}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-user-edit"></i></div>
+                            <span>修改资料</span>
+                        </a>
+                    </div>
+                    <div class="action-grid" sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/student/list}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-user-graduate"></i></div>
+                            <span>学生管理</span>
+                        </a>
+                        <a th:href="@{/teacher/list}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                            <span>教师管理</span>
+                        </a>
+                        <a th:href="@{/course/list}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-book"></i></div>
+                            <span>课程管理</span>
+                        </a>
+                        <a th:href="@{/admin/category/list}" class="action-card">
+                            <div class="action-icon"><i class="fas fa-tags"></i></div>
+                            <span>分类管理</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 热门课程推荐（学生端） -->
+                <div class="course-recommend-section" sec:authorize="hasRole('STUDENT')">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-fire" style="color: #F59E0B;"></i> 热门课程</h2>
+                        <a th:href="@{/course/list}" class="section-link">查看全部 <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="course-recommend-grid" th:if="${hotCourses != null and !hotCourses.empty}">
+                        <div class="course-recommend-card" th:each="course : ${hotCourses}">
+                            <div class="course-recommend-header">
+                                <h4 th:text="${course.name}">课程名称</h4>
+                            </div>
+                            <div class="course-recommend-body">
+                                <p><i class="fas fa-user"></i> <span th:text="${course.teacher.realName}">教师</span></p>
+                                <p><i class="fas fa-star"></i> <span th:text="${course.credit} + '学分'">学分</span></p>
+                                <p><i class="fas fa-users"></i> <span th:text="${course.currentStudents + '/' + course.maxStudents}">人数</span></p>
+                            </div>
+                            <div class="course-recommend-footer">
+                                <a th:href="@{/course/detail/{id}(id=${course.id})}">查看详情</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state" th:if="${hotCourses == null or hotCourses.empty}" style="padding: 40px;">
+                        <i class="fas fa-book-open" style="font-size: 40px; color: #D1D5DB;"></i>
+                        <h3 style="font-size: 14px; margin-top: 12px;">暂无热门课程</h3>
+                    </div>
+                </div>
+                
+                <!-- 推荐课程（学生端） -->
+                <div class="course-recommend-section" sec:authorize="hasRole('STUDENT')">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-lightbulb" style="color: #10B981;"></i> 为你推荐</h2>
+                        <a th:href="@{/course/list}" class="section-link">查看全部 <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="course-recommend-grid" th:if="${recommendCourses != null and !recommendCourses.empty}">
+                        <div class="course-recommend-card" th:each="course : ${recommendCourses}">
+                            <div class="course-recommend-header" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                                <h4 th:text="${course.name}">课程名称</h4>
+                            </div>
+                            <div class="course-recommend-body">
+                                <p><i class="fas fa-user"></i> <span th:text="${course.teacher.realName}">教师</span></p>
+                                <p><i class="fas fa-star"></i> <span th:text="${course.credit} + '学分'">学分</span></p>
+                                <p><i class="fas fa-users"></i> <span th:text="${course.currentStudents + '/' + course.maxStudents}">人数</span></p>
+                            </div>
+                            <div class="course-recommend-footer">
+                                <a th:href="@{/course/detail/{id}(id=${course.id})}">立即选课</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state" th:if="${recommendCourses == null or recommendCourses.empty}" style="padding: 40px;">
+                        <i class="fas fa-lightbulb" style="font-size: 40px; color: #D1D5DB;"></i>
+                        <h3 style="font-size: 14px; margin-top: 12px;">暂无推荐课程</h3>
+                        <p style="font-size: 12px; color: #9CA3AF; margin-top: 8px;">快去浏览课程选课吧！</p>
+                    </div>
+                </div>
+                
+                <!-- 系统公告 -->
+                <div class="info-section">
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <h3><i class="fas fa-bullhorn"></i> 系统公告</h3>
+                        </div>
+                        <div class="info-card-body">
+                            <ul class="notice-list">
+                                <li class="notice-item">
+                                    <span class="notice-date">01-15</span>
+                                    <div class="notice-content">
+                                        <h4>2024年春季学期选课已开放</h4>
+                                        <p>请同学们在规定时间内完成选课</p>
+                                    </div>
+                                </li>
+                                <li class="notice-item">
+                                    <span class="notice-date">01-10</span>
+                                    <div class="notice-content">
+                                        <h4>关于调整选课时间的通知</h4>
+                                        <p>选课截止时间延长至2月15日</p>
+                                    </div>
+                                </li>
+                                <li class="notice-item">
+                                    <span class="notice-date">01-05</span>
+                                    <div class="notice-content">
+                                        <h4>新学期课程安排已发布</h4>
+                                        <p>请查看最新课程表安排</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <h3><i class="fas fa-calendar-alt"></i> 重要日程</h3>
+                        </div>
+                        <div class="info-card-body">
+                            <ul class="date-list">
+                                <li class="date-item">
+                                    <div class="date-badge">
+                                        <span class="day">20</span>
+                                        <span class="month">1月</span>
+                                    </div>
+                                    <div class="date-content">
+                                        <h4>选课开始</h4>
+                                        <p>春季学期选课系统开放</p>
+                                    </div>
+                                </li>
+                                <li class="date-item">
+                                    <div class="date-badge">
+                                        <span class="day">15</span>
+                                        <span class="month">2月</span>
+                                    </div>
+                                    <div class="date-content">
+                                        <h4>选课结束</h4>
+                                        <p>选课系统关闭</p>
+                                    </div>
+                                </li>
+                                <li class="date-item">
+                                    <div class="date-badge">
+                                        <span class="day">20</span>
+                                        <span class="month">2月</span>
+                                    </div>
+                                    <div class="date-content">
+                                        <h4>正式上课</h4>
+                                        <p>春季学期正式开始</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        document.addEventListener('DOMContentLoaded', function() { updateTime(); setInterval(updateTime, 60000); });
+    </script>
+</body>
+</html>

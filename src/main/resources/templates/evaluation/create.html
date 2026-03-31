@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程评价 - 智慧选课系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <style>
+        .evaluation-form-container { max-width: 600px; margin: 0 auto; }
+        .course-preview {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            border-radius: 12px;
+            padding: 24px;
+            color: white;
+            margin-bottom: 24px;
+        }
+        .course-preview h2 { font-size: 22px; margin-bottom: 8px; }
+        .course-preview p { opacity: 0.9; font-size: 14px; }
+        .course-preview .meta { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+        .course-preview .meta span { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+        
+        .rating-section {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .rating-section h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1F2937;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .rating-section h3 i { color: #4F46E5; }
+        
+        .star-rating { display: flex; gap: 8px; margin-bottom: 8px; }
+        .star-rating input { display: none; }
+        .star-rating label {
+            font-size: 28px;
+            color: #D1D5DB;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            color: #F59E0B;
+        }
+        .star-rating { flex-direction: row-reverse; justify-content: flex-end; }
+        .rating-text { font-size: 13px; color: #6B7280; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.2s;
+        }
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4F46E5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .form-actions { display: flex; gap: 12px; margin-top: 24px; }
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            color: #6B7280;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-cancel:hover { border-color: #4F46E5; color: #4F46E5; }
+        .btn-submit {
+            flex: 2;
+            padding: 12px;
+            background: #4F46E5;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-submit:hover { background: #4338CA; }
+        .btn-submit:disabled { background: #D1D5DB; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="brand-text"><h2>智慧选课</h2><span>Smart Course</span></div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">主菜单</div>
+                    <a th:href="@{/index}" class="nav-item"><i class="fas fa-home"></i><span>首页</span></a>
+                </div>
+                <div class="nav-section" sec:authorize="hasRole('STUDENT')">
+                    <div class="nav-section-title">学生中心</div>
+                    <a th:href="@{/course/list}" class="nav-item"><i class="fas fa-book-open"></i><span>课程浏览</span></a>
+                    <a th:href="@{/selection/my}" class="nav-item"><i class="fas fa-clipboard-check"></i><span>我的选课</span></a>
+                    <a th:href="@{/evaluation/my}" class="nav-item active"><i class="fas fa-star"></i><span>课程评价</span></a>
+                    <a th:href="@{/grade/my}" class="nav-item"><i class="fas fa-chart-line"></i><span>成绩查询</span></a>
+                    <a th:href="@{/classroom/list}" class="nav-item"><i class="fas fa-building"></i><span>教室查询</span></a>
+                    <a th:href="@{/student/profile}" class="nav-item"><i class="fas fa-user-circle"></i><span>个人中心</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-info">
+                        <div class="user-name" sec:authentication="principal.realName">用户名</div>
+                        <div class="user-role" sec:authentication="principal.authorities">角色</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i><span>退出登录</span></button>
+                </form>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <h1 class="page-title">课程评价</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-time"><i class="fas fa-clock"></i><span id="currentTime"></span></div>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                <div class="evaluation-form-container" th:if="${selection != null}">
+                    <div class="course-preview">
+                        <h2 th:text="${selection.course.name}">课程名称</h2>
+                        <p th:text="${selection.course.courseNo}">课程编号</p>
+                        <div class="meta">
+                            <span><i class="fas fa-chalkboard-teacher"></i> <span th:text="${selection.course.teacher.realName}">教师</span></span>
+                            <span><i class="fas fa-star"></i> <span th:text="${selection.course.credit} + '学分'">学分</span></span>
+                            <span><i class="fas fa-clock"></i> <span th:text="${selection.course.weekDay + ' ' + selection.course.timeSlot}">时间</span></span>
+                        </div>
+                    </div>
+                    
+                    <form id="evaluationForm">
+                        <input type="hidden" name="courseId" th:value="${selection.course.id}">
+                        
+                        <div class="rating-section">
+                            <h3><i class="fas fa-book"></i> 课程评分</h3>
+                            <div class="star-rating" id="courseRating">
+                                <input type="radio" id="course-star5" name="courseRating" value="5">
+                                <label for="course-star5"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="course-star4" name="courseRating" value="4">
+                                <label for="course-star4"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="course-star3" name="courseRating" value="3">
+                                <label for="course-star3"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="course-star2" name="courseRating" value="2">
+                                <label for="course-star2"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="course-star1" name="courseRating" value="1">
+                                <label for="course-star1"><i class="fas fa-star"></i></label>
+                            </div>
+                            <p class="rating-text">请选择1-5星评分</p>
+                        </div>
+                        
+                        <div class="rating-section">
+                            <h3><i class="fas fa-chalkboard-teacher"></i> 教师评分</h3>
+                            <div class="star-rating" id="teacherRating">
+                                <input type="radio" id="teacher-star5" name="teacherRating" value="5">
+                                <label for="teacher-star5"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="teacher-star4" name="teacherRating" value="4">
+                                <label for="teacher-star4"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="teacher-star3" name="teacherRating" value="3">
+                                <label for="teacher-star3"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="teacher-star2" name="teacherRating" value="2">
+                                <label for="teacher-star2"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="teacher-star1" name="teacherRating" value="1">
+                                <label for="teacher-star1"><i class="fas fa-star"></i></label>
+                            </div>
+                            <p class="rating-text">请选择1-5星评分</p>
+                        </div>
+                        
+                        <div class="rating-section">
+                            <h3><i class="fas fa-comment-alt"></i> 评价内容</h3>
+                            <div class="form-group">
+                                <textarea name="content" placeholder="请输入您对这门课程的评价（选填）"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <a th:href="@{/evaluation/my}" class="btn-cancel"><i class="fas fa-times"></i> 取消</a>
+                            <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> 提交评价</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="empty-state" th:if="${selection == null}">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <h3>无法评价</h3>
+                    <p>您尚未选择该课程或已评价过</p>
+                    <a th:href="@{/selection/my}" class="btn btn-primary"><i class="fas fa-arrow-left"></i> 返回选课列表</a>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        
+        document.getElementById('evaluationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const courseRating = formData.get('courseRating');
+            if (!courseRating) {
+                showToast('请选择课程评分', 'error');
+                return;
+            }
+            
+            fetch('/evaluation/create', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    showToast('评价成功', 'success');
+                    setTimeout(() => window.location.href = '/evaluation/my', 1500);
+                } else {
+                    showToast(data.message || '评价失败', 'error');
+                }
+            })
+            .catch(() => showToast('网络错误', 'error'));
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() { updateTime(); setInterval(updateTime, 60000); });
+    </script>
+</body>
+</html>

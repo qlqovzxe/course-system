@@ -52,7 +52,6 @@ public class CourseService {
     
     @Transactional
     public Course save(Course course) {
-        // 处理教师关联
         if (course.getTeacher() != null && course.getTeacher().getId() != null) {
             Teacher teacher = teacherRepository.findById(course.getTeacher().getId()).orElse(null);
             course.setTeacher(teacher);
@@ -60,7 +59,6 @@ public class CourseService {
             course.setTeacher(null);
         }
         
-        // 处理分类关联
         if (course.getCategory() != null && course.getCategory().getId() != null) {
             CourseCategory category = categoryRepository.findById(course.getCategory().getId()).orElse(null);
             course.setCategory(category);
@@ -68,7 +66,6 @@ public class CourseService {
             course.setCategory(null);
         }
         
-        // 处理教室关联
         if (course.getClassroom() != null && course.getClassroom().getId() != null) {
             Classroom classroom = classroomRepository.findById(course.getClassroom().getId()).orElse(null);
             course.setClassroom(classroom);
@@ -95,6 +92,10 @@ public class CourseService {
         return courseRepository.findByCategoryId(categoryId);
     }
     
+    public Page<Course> findByCategoryId(Long categoryId, Pageable pageable) {
+        return courseRepository.findByCategoryId(categoryId, pageable);
+    }
+    
     public List<Course> findBySemester(String semester) {
         return courseRepository.findBySemester(semester);
     }
@@ -105,6 +106,13 @@ public class CourseService {
     
     public List<Course> searchByKeyword(String keyword) {
         return courseRepository.searchByKeyword(keyword);
+    }
+    
+    public Page<Course> searchCourses(String keyword, Pageable pageable) {
+        if (keyword != null && !keyword.isEmpty()) {
+            return courseRepository.searchByKeyword(keyword, pageable);
+        }
+        return courseRepository.findAll(pageable);
     }
     
     @Transactional

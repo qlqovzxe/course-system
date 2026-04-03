@@ -104,9 +104,7 @@ public class CourseSelectionService {
     
     @Transactional
     public boolean cancelCourse(Long studentId, Long courseId) {
-        Optional<CourseSelection> selectionOpt = courseSelectionRepository
-            .findByStudentAndCourseAndStatus(studentId, courseId, "approved");
-        
+        Optional<CourseSelection> selectionOpt = courseSelectionRepository.findByStudentIdAndCourseId(studentId, courseId);
         if (selectionOpt.isPresent()) {
             CourseSelection selection = selectionOpt.get();
             selection.setStatus("cancelled");
@@ -121,6 +119,23 @@ public class CourseSelectionService {
             return true;
         }
         return false;
+    }
+    
+    @Transactional
+    public void cancelSelection(Long selectionId) {
+        Optional<CourseSelection> selectionOpt = courseSelectionRepository.findById(selectionId);
+        if (selectionOpt.isPresent()) {
+            CourseSelection selection = selectionOpt.get();
+            selection.setStatus("cancelled");
+            selection.setCancelTime(LocalDateTime.now());
+            courseSelectionRepository.save(selection);
+            
+            Course course = selection.getCourse();
+            if (course.getCurrentStudents() > 0) {
+                course.setCurrentStudents(course.getCurrentStudents() - 1);
+                courseRepository.save(course);
+            }
+        }
     }
     
     @Transactional

@@ -30,6 +30,10 @@ public class StudentService {
         return studentRepository.findByStudentNo(studentNo);
     }
     
+    public Optional<Student> findByUsername(String username) {
+        return studentRepository.findByUsername(username);
+    }
+    
     public Student save(Student student) {
         return studentRepository.save(student);
     }
@@ -52,5 +56,9 @@ public class StudentService {
     
     public List<Student> findByDepartment(String department) {
         return studentRepository.findByDepartment(department);
+    }
+    
+    public Page<Student> search(String keyword, Pageable pageable) {
+        return studentRepository.findByRealNameContainingOrStudentNoContaining(keyword, keyword, pageable);
     }
 }

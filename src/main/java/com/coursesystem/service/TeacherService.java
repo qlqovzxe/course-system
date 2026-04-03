@@ -30,6 +30,10 @@ public class TeacherService {
         return teacherRepository.findByTeacherNo(teacherNo);
     }
     
+    public Optional<Teacher> findByUsername(String username) {
+        return teacherRepository.findByUsername(username);
+    }
+    
     public Teacher save(Teacher teacher) {
         return teacherRepository.save(teacher);
     }
@@ -48,5 +52,9 @@ public class TeacherService {
     
     public List<Teacher> findByTitle(String title) {
         return teacherRepository.findByTitle(title);
+    }
+    
+    public Page<Teacher> search(String keyword, Pageable pageable) {
+        return teacherRepository.findByRealNameContainingOrTeacherNoContaining(keyword, keyword, pageable);
     }
 }

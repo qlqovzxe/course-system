@@ -24,6 +24,12 @@ public class Grade {
     private Teacher teacher;
     
     @Column(precision = 5, scale = 2)
+    private BigDecimal score;
+    
+    @Column(precision = 3, scale = 1)
+    private BigDecimal gpa;
+    
+    @Column(precision = 5, scale = 2)
     private BigDecimal usualScore;
     
     @Column(precision = 5, scale = 2)
@@ -58,6 +64,12 @@ public class Grade {
     
     public Teacher getTeacher() { return teacher; }
     public void setTeacher(Teacher teacher) { this.teacher = teacher; }
+    
+    public BigDecimal getScore() { return score; }
+    public void setScore(BigDecimal score) { this.score = score; }
+    
+    public BigDecimal getGpa() { return gpa; }
+    public void setGpa(BigDecimal gpa) { this.gpa = gpa; }
     
     public BigDecimal getUsualScore() { return usualScore; }
     public void setUsualScore(BigDecimal usualScore) { this.usualScore = usualScore; }

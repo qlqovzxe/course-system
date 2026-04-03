@@ -1,12 +1,18 @@
 package com.coursesystem.service;
 
 import com.coursesystem.entity.Grade;
+import com.coursesystem.entity.Course;
+import com.coursesystem.entity.Student;
 import com.coursesystem.repository.GradeRepository;
+import com.coursesystem.repository.CourseRepository;
+import com.coursesystem.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,6 +20,12 @@ import java.util.Optional;
 public class GradeService {
     @Autowired
     private GradeRepository gradeRepository;
+    
+    @Autowired
+    private CourseRepository courseRepository;
+    
+    @Autowired
+    private StudentRepository studentRepository;
     
     public List<Grade> findAll() {
         return gradeRepository.findAll();
@@ -52,8 +64,29 @@ public class GradeService {
     }
     
     public Grade save(Grade grade) {
-        calculateTotalScore(grade);
-        calculateGradeLevel(grade);
+        calculateGpa(grade);
+        return gradeRepository.save(grade);
+    }
+    
+    @Transactional
+    public Grade saveGrade(Long studentId, Long courseId, BigDecimal score) {
+        Student student = studentRepository.findById(studentId).orElse(null);
+        Course course = courseRepository.findById(courseId).orElse(null);
+        
+        if (student == null || course == null) {
+            throw new RuntimeException("学生或课程不存在");
+        }
+        
+        Grade grade = gradeRepository.findByStudentIdAndCourseId(studentId, courseId).orElse(null);
+        if (grade == null) {
+            grade = new Grade();
+            grade.setStudent(student);
+            grade.setCourse(course);
+        }
+        
+        grade.setScore(score);
+        calculateGpa(grade);
+        
         return gradeRepository.save(grade);
     }
     
@@ -65,38 +98,33 @@ public class GradeService {
         return gradeRepository.calculateAvgScoreByStudent(studentId);
     }
     
-    private void calculateTotalScore(Grade grade) {
-        BigDecimal usual = grade.getUsualScore() != null ? grade.getUsualScore() : BigDecimal.ZERO;
-        BigDecimal exam = grade.getExamScore() != null ? grade.getExamScore() : BigDecimal.ZERO;
-        
-        BigDecimal usualWeight = new BigDecimal("0.3");
-        BigDecimal examWeight = new BigDecimal("0.7");
-        
-        BigDecimal total = usual.multiply(usualWeight).add(exam.multiply(examWeight));
-        grade.setTotalScore(total.setScale(2, BigDecimal.ROUND_HALF_UP));
-    }
-    
-    private void calculateGradeLevel(Grade grade) {
-        BigDecimal total = grade.getTotalScore();
-        if (total == null) {
+    private void calculateGpa(Grade grade) {
+        BigDecimal score = grade.getScore();
+        if (score == null) {
             return;
         }
         
-        double score = total.doubleValue();
-        String level;
+        double s = score.doubleValue();
+        double gpa;
         
-        if (score >= 90) {
-            level = "优秀";
-        } else if (score >= 80) {
-            level = "良好";
-        } else if (score >= 70) {
-            level = "中等";
-        } else if (score >= 60) {
-            level = "及格";
+        if (s >= 90) {
+            gpa = 4.0;
+        } else if (s >= 85) {
+            gpa = 3.7;
+        } else if (s >= 80) {
+            gpa = 3.3;
+        } else if (s >= 75) {
+            gpa = 3.0;
+        } else if (s >= 70) {
+            gpa = 2.7;
+        } else if (s >= 65) {
+            gpa = 2.3;
+        } else if (s >= 60) {
+            gpa = 2.0;
         } else {
-            level = "不及格";
+            gpa = 0;
         }
         
-        grade.setGradeLevel(level);
+        grade.setGpa(BigDecimal.valueOf(gpa).setScale(1, RoundingMode.HALF_UP));
     }
 }

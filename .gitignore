@@ -42,3 +42,9 @@ logs/
 
 ### Application ###
 application-local.yml
+
+### Frontend ###
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+

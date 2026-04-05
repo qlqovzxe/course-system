@@ -85,6 +85,8 @@ public class CourseApiController {
                 Map<String, Object> map = new HashMap<>();
                 map.put("id", c.getId());
                 map.put("name", c.getName());
+                map.put("description", c.getDescription());
+                map.put("sort", c.getSort());
                 return map;
             })
             .collect(Collectors.toList());
@@ -98,8 +100,13 @@ public class CourseApiController {
             .map(c -> {
                 Map<String, Object> map = new HashMap<>();
                 map.put("id", c.getId());
+                map.put("roomNo", c.getRoomNo());
                 map.put("name", c.getRoomNo());
+                map.put("building", c.getBuilding());
                 map.put("capacity", c.getCapacity());
+                map.put("type", c.getRoomType());
+                map.put("equipment", c.getFacilities());
+                map.put("status", c.getStatus());
                 return map;
             })
             .collect(Collectors.toList());
@@ -131,16 +138,17 @@ public class CourseApiController {
         course.setMaxStudents(Integer.parseInt(params.get("maxStudents").toString()));
         course.setDescription((String) params.get("description"));
         course.setCurrentStudents(0);
+        course.setStatus(1);
         
-        if (params.get("teacherId") != null) {
+        if (params.get("teacherId") != null && !params.get("teacherId").toString().isEmpty()) {
             Teacher teacher = teacherService.findById(Long.parseLong(params.get("teacherId").toString())).orElse(null);
             course.setTeacher(teacher);
         }
-        if (params.get("categoryId") != null) {
+        if (params.get("categoryId") != null && !params.get("categoryId").toString().isEmpty()) {
             CourseCategory category = categoryService.findById(Long.parseLong(params.get("categoryId").toString())).orElse(null);
             course.setCategory(category);
         }
-        if (params.get("classroomId") != null) {
+        if (params.get("classroomId") != null && !params.get("classroomId").toString().isEmpty()) {
             Classroom classroom = classroomService.findById(Long.parseLong(params.get("classroomId").toString())).orElse(null);
             course.setClassroom(classroom);
         }
@@ -163,17 +171,23 @@ public class CourseApiController {
         course.setMaxStudents(Integer.parseInt(params.get("maxStudents").toString()));
         course.setDescription((String) params.get("description"));
         
-        if (params.get("teacherId") != null) {
+        if (params.get("teacherId") != null && !params.get("teacherId").toString().isEmpty()) {
             Teacher teacher = teacherService.findById(Long.parseLong(params.get("teacherId").toString())).orElse(null);
             course.setTeacher(teacher);
+        } else {
+            course.setTeacher(null);
         }
-        if (params.get("categoryId") != null) {
+        if (params.get("categoryId") != null && !params.get("categoryId").toString().isEmpty()) {
             CourseCategory category = categoryService.findById(Long.parseLong(params.get("categoryId").toString())).orElse(null);
             course.setCategory(category);
+        } else {
+            course.setCategory(null);
         }
-        if (params.get("classroomId") != null) {
+        if (params.get("classroomId") != null && !params.get("classroomId").toString().isEmpty()) {
             Classroom classroom = classroomService.findById(Long.parseLong(params.get("classroomId").toString())).orElse(null);
             course.setClassroom(classroom);
+        } else {
+            course.setClassroom(null);
         }
         
         courseService.save(course);
@@ -217,6 +231,7 @@ public class CourseApiController {
             Map<String, Object> classroom = new HashMap<>();
             classroom.put("id", course.getClassroom().getId());
             classroom.put("name", course.getClassroom().getRoomNo());
+            classroom.put("roomNo", course.getClassroom().getRoomNo());
             classroom.put("capacity", course.getClassroom().getCapacity());
             map.put("classroom", classroom);
         }
